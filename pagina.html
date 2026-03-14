@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PANDA GEEK | Em breve</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne+Mono&family=Syne:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #39ff14;
+    --purple: #9b30ff;
+    --dark: #070709;
+    --card: rgba(255,255,255,0.03);
+    --border: rgba(155, 48, 255, 0.3);
+  }
+
+  body {
+    background: var(--dark);
+    color: var(--green);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Scanlines overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.08) 2px,
+      rgba(0,0,0,0.08) 4px
+    );
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  /* Noise grain */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: -200%;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.5;
+    pointer-events: none;
+    z-index: 99;
+    animation: grain 0.5s steps(2) infinite;
+  }
+
+  @keyframes grain {
+    0% { transform: translate(0,0); }
+    25% { transform: translate(-2%, -3%); }
+    50% { transform: translate(3%, 1%); }
+    75% { transform: translate(-1%, 4%); }
+    100% { transform: translate(2%, -2%); }
+  }
+
+  canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    opacity: 0.5;
+  }
+
+  .container {
+    position: relative;
+    z-index: 10;
+    width: min(680px, 92vw);
+    padding: 20px 0;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 6px;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 12vw, 86px);
+    letter-spacing: 6px;
+    color: var(--green);
+    text-shadow:
+      0 0 8px var(--green),
+      0 0 30px rgba(57,255,20,0.4),
+      0 0 60px rgba(57,255,20,0.15);
+    line-height: 1;
+    position: relative;
+    animation: glitch-logo 6s infinite;
+  }
+
+  @keyframes glitch-logo {
+    0%,90%,100% { text-shadow: 0 0 8px var(--green), 0 0 30px rgba(57,255,20,0.4); clip-path: none; transform: none; }
+    91% { transform: translate(-2px,0); clip-path: inset(20% 0 60% 0); text-shadow: 2px 0 var(--purple); }
+    92% { transform: translate(2px,0); clip-path: inset(60% 0 20% 0); text-shadow: -2px 0 var(--green); }
+    93% { transform: none; clip-path: none; }
+  }
+
+  .badge {
+    font-family: 'Syne Mono', monospace;
+    font-size: 11px;
+    color: var(--purple);
+    border: 1px solid var(--purple);
+    padding: 3px 9px;
+    border-radius: 20px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    animation: pulse-border 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse-border {
+    0%,100% { box-shadow: 0 0 6px rgba(155,48,255,0.3); }
+    50% { box-shadow: 0 0 14px rgba(155,48,255,0.7); }
+  }
+
+  .subtitle {
+    font-family: 'Syne Mono', monospace;
+    font-size: 13px;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--purple), var(--green), transparent);
+    margin-bottom: 28px;
+    opacity: 0.6;
+  }
+
+  /* ── TERMINAL ── */
+  .terminal {
+    background: rgba(0,0,0,0.6);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(155,48,255,0.1), 0 0 30px rgba(155,48,255,0.15), inset 0 0 20px rgba(0,0,0,0.5);
+    margin-bottom: 20px;
+  }
+
+  .terminal-bar {
+    background: rgba(155,48,255,0.12);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  .dot-r { background: #ff5f57; }
+  .dot-y { background: #febc2e; }
+  .dot-g { background: #28c840; }
+
+  .terminal-title {
+    font-family: 'Syne Mono', monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.3);
+    margin-left: 6px;
+    letter-spacing: 1px;
+  }
+
+  .terminal-body {
+    padding: 22px 24px;
+    font-family: 'Syne Mono', monospace;
+    font-size: 14px;
+    line-height: 1.9;
+    min-height: 160px;
+  }
+
+  .line { display: flex; gap: 10px; }
+  .prompt { color: var(--purple); user-select: none; }
+  .line-text { color: rgba(255,255,255,0.8); }
+  .line-text.green { color: var(--green); }
+  .cursor {
+    display: inline-block;
+    width: 9px;
+    height: 15px;
+    background: var(--green);
+    margin-left: 2px;
+    vertical-align: middle;
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  /* ── PROGRESS ── */
+  .progress-wrap {
+    padding: 0 24px 22px;
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Syne Mono', monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.3);
+    margin-bottom: 8px;
+  }
+  .progress-track {
+    height: 6px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--purple), var(--green));
+    border-radius: 6px;
+    box-shadow: 0 0 12px rgba(57,255,20,0.5);
+    animation: load 7s ease-in-out infinite;
+    position: relative;
+  }
+  .progress-bar::after {
+    content: '';
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 20px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4));
+    border-radius: 6px;
+  }
+  @keyframes load {
+    0% { width: 4%; }
+    40% { width: 63%; }
+    70% { width: 78%; }
+    90% { width: 88%; }
+    100% { width: 91%; }
+  }
+
+  /* ── STATUS CARDS ── */
+  .cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+    transition: border-color 0.3s, transform 0.3s;
+    cursor: default;
+  }
+  .card:hover {
+    border-color: rgba(57,255,20,0.4);
+    transform: translateY(-3px);
+  }
+  .card-icon { font-size: 22px; margin-bottom: 8px; }
+  .card-label {
+    font-family: 'Syne Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 4px;
+  }
+  .card-val {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--green);
+  }
+
+  /* ── EASTER EGG BUTTON ── */
+  .panda-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    margin: 0 auto 20px;
+    width: fit-content;
+    background: none;
+    border: none;
+    color: inherit;
+    transition: transform 0.2s;
+  }
+  .panda-btn:hover { transform: scale(1.1); }
+  .panda-btn:active { transform: scale(0.95); }
+  .panda-emoji {
+    font-size: 44px;
+    filter: drop-shadow(0 0 10px rgba(57,255,20,0.4));
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+  }
+  .panda-hint {
+    font-family: 'Syne Mono', monospace;
+    font-size: 10px;
+    color: rgba(255,255,255,0.2);
+    letter-spacing: 2px;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center;
+    font-family: 'Syne Mono', monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.2);
+    letter-spacing: 2px;
+    padding-top: 4px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: rgba(10,10,10,0.95);
+    border: 1px solid var(--green);
+    color: var(--green);
+    font-family: 'Syne Mono', monospace;
+    font-size: 13px;
+    padding: 14px 24px;
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(57,255,20,0.3);
+    transition: transform 0.4s cubic-bezier(.175,.885,.32,1.275), opacity 0.4s;
+    opacity: 0;
+    z-index: 200;
+    text-align: center;
+  }
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<div class="container">
+  <div class="header">
+    <div class="logo">PANDA GEEK</div>
+    <div class="badge">Em breve</div>
+  </div>
+  <div class="subtitle">Mangás &bull; HQs &bull; Cultura Nerd</div>
+  <div class="divider"></div>
+
+  <div class="terminal">
+    <div class="terminal-bar">
+      <div class="dot dot-r"></div>
+      <div class="dot dot-y"></div>
+      <div class="dot dot-g"></div>
+      <span class="terminal-title">panda-geek ~ boot.sh</span>
+    </div>
+    <div class="terminal-body" id="terminal-body"></div>
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>Carregando sistema...</span>
+        <span id="pct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-bar" id="prog-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-icon">📚</div>
+      <div class="card-label">Mangás</div>
+      <div class="card-val">Catalogando</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🦸</div>
+      <div class="card-label">HQs</div>
+      <div class="card-val">Importando</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🎮</div>
+      <div class="card-label">Colecionáveis</div>
+      <div class="card-val">Em breve</div>
+    </div>
+  </div>
+
+  <button class="panda-btn" onclick="easterEgg()" aria-label="Easter egg">
+    <span class="panda-emoji">🐼</span>
+    <span class="panda-hint">clique no panda</span>
+  </button>
+
+  <div class="footer">© 2026 Panda Geek — todos os direitos reservados</div>
+</div>
+
+<div class="toast" id="toast">🐼 Modo Geek desbloqueado!<br><span style="font-size:11px;color:rgba(255,255,255,0.5)">Volte em breve para explorar.</span></div>
+
+<script>
+/* ── PARTICLES ── */
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let W, H, dots = [];
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+for (let i = 0; i < 70; i++) dots.push({
+  x: Math.random() * 2000,
+  y: Math.random() * 2000,
+  r: Math.random() * 1.5 + 0.3,
+  vx: (Math.random() - 0.5) * 0.3,
+  vy: (Math.random() - 0.5) * 0.3,
+  alpha: Math.random() * 0.5 + 0.1,
+  color: Math.random() > 0.6 ? '#39ff14' : '#9b30ff'
+});
+
+function drawParticles() {
+  ctx.clearRect(0, 0, W, H);
+  dots.forEach(d => {
+    d.x += d.vx; d.y += d.vy;
+    if (d.x < 0) d.x = W; if (d.x > W) d.x = 0;
+    if (d.y < 0) d.y = H; if (d.y > H) d.y = 0;
+    ctx.beginPath();
+    ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+    ctx.fillStyle = d.color;
+    ctx.globalAlpha = d.alpha;
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+/* ── TERMINAL TYPING ── */
+const lines = [
+  { prompt: '$', text: 'sudo ./boot-panda-geek.sh', color: '' },
+  { prompt: '>', text: 'Iniciando sistema...', color: '' },
+  { prompt: '>', text: 'Carregando banco de mangás... OK', color: 'green' },
+  { prompt: '>', text: 'Importando HQs raras... OK', color: 'green' },
+  { prompt: '>', text: 'Invocando cultura nerd... OK', color: 'green' },
+  { prompt: '#', text: 'STATUS: EM BREVE 🐼', color: 'green' },
+];
+
+const body = document.getElementById('terminal-body');
+let li = 0, ci = 0;
+
+function renderLines() {
+  body.innerHTML = lines.slice(0, li).map(l =>
+    `<div class="line"><span class="prompt">${l.prompt}</span><span class="line-text ${l.color}">${l.text}</span></div>`
+  ).join('') +
+  (li < lines.length
+    ? `<div class="line"><span class="prompt">${lines[li].prompt}</span><span class="line-text ${lines[li].color}">${lines[li].text.slice(0, ci)}</span><span class="cursor"></span></div>`
+    : `<div class="line"><span class="cursor"></span></div>`
+  );
+}
+
+function type() {
+  if (li >= lines.length) return;
+  if (ci < lines[li].text.length) {
+    ci++; renderLines();
+    setTimeout(type, 35);
+  } else {
+    li++; ci = 0; renderLines();
+    setTimeout(type, 450);
+  }
+}
+setTimeout(type, 400);
+
+/* ── PROGRESS % COUNTER ── */
+const bar = document.getElementById('prog-bar');
+const pct = document.getElementById('pct');
+function updatePct() {
+  const w = parseFloat(getComputedStyle(bar).width);
+  const tw = parseFloat(getComputedStyle(bar.parentElement).width);
+  const p = Math.round((w / tw) * 100);
+  pct.textContent = p + '%';
+  requestAnimationFrame(updatePct);
+}
+updatePct();
+
+/* ── EASTER EGG ── */
+function easterEgg() {
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3200);
+}
+</script>
+</body>
+</html>
